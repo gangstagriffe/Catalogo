@@ -240,6 +240,7 @@ dialog::backdrop,.scrim{background:var(--nevoa)!important;-webkit-backdrop-filte
 .htema{right:12px}.card .pr s{display:block;margin:0 0 1px}
 @media (min-width:641px){.htema{right:max(22px,calc(50% - 528px))}}
 @media (min-width:901px){.grid:not(:has(>.card:nth-child(4))){grid-template-columns:repeat(auto-fit,minmax(210px,250px));justify-content:center}}
+#tamOpts .opt:disabled{text-decoration:line-through;opacity:.55;cursor:not-allowed}
 </style>
 <script>/* Tema salvo (claro/escuro/auto) antes de pintar a tela */(function(){try{var t=localStorage.getItem('gangsta_tema');if(t&&t!=='auto')document.documentElement.dataset.tema=t}catch(e){}})();
 function trocaTema(){var o=['auto','claro','escuro'],r=document.documentElement,a=r.dataset.tema||'auto',n=o[(o.indexOf(a)+1)%3];if(n==='auto')delete r.dataset.tema;else r.dataset.tema=n;try{localStorage.setItem('gangsta_tema',n)}catch(e){}temaBtn()}
@@ -355,7 +356,7 @@ function renderF(){const tams=uniq(items.flatMap(i=>i.tam||[])).sort((a,b)=>ordT
 function tg(k,v){F[k].has(v)?F[k].delete(v):F[k].add(v);upd()}
 function clearF(){const s=F.sort;F=blankF();F.sort=s;upd()}
 function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(i.grp))&&(!F.mat.size||F.mat.has(matOf(i)))
-  &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)))&&(!F.disp||i.status!=='esgotado'));
+  &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)&&!semTam(i,t)))&&(!F.disp||i.status!=='esgotado'));
   const s={menor:(a,b)=>a.price-b.price,maior:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[F.sort];
   if(s)r.sort(s);else r.sort((a,b)=>(b.grp==='Kits')-(a.grp==='Kits'));return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
 function upd(){renderF();render()}
@@ -391,7 +392,7 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
   const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
   sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
   <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
-  ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button class="opt ${t===selTam?'on':''}" onclick="pickTam(this,'${esc(t)}')">${esc(t)}</button>`).join('')}</div></div>`:''}
+  ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button ${semTam(i,t)?`disabled aria-label="${esc(t)}, esgotado"`:''} class="opt ${t===selTam?'on':''}" data-t="${esc(t)}" onclick="pickTam(this,this.dataset.t)">${esc(t)}</button>`).join('')}</div></div>`:''}
   ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="msg('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
@@ -405,13 +406,14 @@ addEventListener('hashchange',()=>{const k=decodeURIComponent(location.hash.slic
 // ---------- Sacola → WhatsApp (a venda é fechada pela atendente) ----------
 let bag=[];try{bag=JSON.parse(store.get('gangsta_sacola')||'[]')}catch(e){}
 const saveBag=()=>{store.set('gangsta_sacola',JSON.stringify(bag));renderBag()};
-const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado');
+const semTam=(i,t)=>!!t&&(i.esg||[]).includes(t); // tamanho esgotado
+const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado'&&!semTam(b.i,b.tam));
 function addBag(sku){const i=items.find(x=>x.sku===sku);
   if((i.tam||[]).length&&!selTam){const g=document.getElementById('tamOpts');if(g){g.classList.remove('tamfalta');void g.offsetWidth;g.classList.add('tamfalta');g.scrollIntoView({behavior:'smooth',block:'center'})}msg('Escolha um tamanho');return}
   const ex=bag.find(b=>b.sku===sku&&b.tam===selTam);ex?ex.q=Math.min(9,ex.q+selQ):bag.push({sku,tam:selTam,q:selQ});
   saveBag();dlg.close();msg('Adicionado à sacola')}
 function bq(k,d){bag[k].q=Math.min(9,bag[k].q+d);if(bag[k].q<1)bag.splice(k,1);saveBag()}
-function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'));
+function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.sku&&x.status!=='esgotado'&&!semTam(x,b.tam)));
   const lines=bagLines(),n=lines.reduce((a,b)=>a+b.q,0),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0);
   bCount.textContent=n||'';bagbar.classList.toggle('show',n>0&&!sideB.classList.contains('show')&&!sideF.classList.contains('show'));
   bagbar.textContent=`Ver sacola (${n}) · ${brl(tot)}`;
