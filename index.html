@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta name="versao" content="202612290338">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEF">
@@ -456,6 +457,19 @@ async function buscarPecas(){if(buscando)return;buscando=true;if(ESTADO==='erro'
 if(window.__GANGSTA_API__&&!SRV){const g=store.get('gangsta_vitrine');if(g)try{aplicarVitrine(g)}catch(e){}buscarPecas();
   let vista=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-vista>3e5){vista=Date.now();buscarPecas()}})}
 upd();renderBag();abrirPedida();
+
+// ---------- Atualização automática ----------
+// Ao abrir ou voltar para o catálogo, recarrega se o GitHub tiver uma versão mais nova. Se a pessoa já estiver usando, fica para a próxima volta.
+if(window.__GANGSTA_API__&&!SRV){const V=+document.querySelector('meta[name=versao]').content,filtros=()=>JSON.stringify(F,(k,v)=>v instanceof Set?[...v]:v),F0=filtros();let mexeu=false,vez=0;
+  ['pointerdown','keydown','wheel'].forEach(n=>addEventListener(n,()=>{mexeu=true},{passive:true,capture:true}));
+  const usando=()=>mexeu||document.visibilityState!=='visible'||dlg.open||sideF.classList.contains('show')||sideB.classList.contains('show')||filtros()!==F0||(pedida&&!abriu);
+  const confere=async()=>{if(Date.now()-vez<6e4)return;vez=Date.now();
+    try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const n=+((await r.text()).match(/<meta name="versao" content="(\d+)"/)||[])[1]||0;
+      if(!(n>V)||sessionStorage.getItem('gangsta_versao')===String(n))return; // já tentou esta versão: não fica recarregando
+      if(usando()){vez=0;return}
+      sessionStorage.setItem('gangsta_versao',n);location.search?location.replace(location.pathname):location.reload()}catch(e){/* sem internet: tenta na próxima */}};
+  const voltou=()=>{mexeu=false;confere()};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')voltou()});addEventListener('pageshow',e=>{if(e.persisted)voltou()});confere()}
 </script>
 <script>document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a,[onclick],summary');if(!t)return;t.classList.add('clk');setTimeout(()=>t.classList.remove('clk'),220)},true);</script>
 </body>
