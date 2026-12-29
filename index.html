@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="versao" content="202612290338">
+<meta name="versao" content="202612290352">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEF">
@@ -359,10 +359,15 @@ function renderF(){const tams=uniq(items.flatMap(i=>i.tam||[])).sort((a,b)=>ordT
   <div class="grp"><h4 aria-level="3">Disponibilidade</h4><div class="opts"><button class="opt ${F.disp?'on':''}" onclick="F.disp=!F.disp;upd()">Só disponíveis</button></div></div>`}
 function tg(k,v){F[k].has(v)?F[k].delete(v):F[k].add(v);upd()}
 function clearF(){const s=F.sort;F=blankF();F.sort=s;upd()}
+// Destaques: mescla os tipos de peça (e, dentro de cada um, as marcas) por igual na lista inteira.
+// A ordem é sempre a mesma para o mesmo estoque: a lista não pula quando a página atualiza.
+function espalhar(l,chave){const g={};l.forEach(i=>(g[chave(i)]=g[chave(i)]||[]).push(i));
+  return Object.values(g).flatMap(v=>v.map((i,k)=>[(k+.5)/v.length,i])).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+const mesclar=l=>espalhar(uniq(l.map(i=>i.grp)).flatMap(g=>espalhar(l.filter(i=>i.grp===g),matOf)),i=>i.grp);
 function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(i.grp))&&(!F.mat.size||F.mat.has(matOf(i)))
   &&(!F.preco.size||PRICES.some(p=>F.preco.has(p.k)&&p.f(i.price)))&&(!F.tam.size||(i.tam||[]).some(t=>F.tam.has(t)&&!semTam(i,t)))&&(!F.disp||i.status!=='esgotado'));
   const s={menor:(a,b)=>a.price-b.price,maior:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[F.sort];
-  if(s)r.sort(s);else r.sort((a,b)=>(b.grp==='Kits')-(a.grp==='Kits'));return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
+  if(s)r.sort(s);else r=mesclar(r);return r.sort((a,b)=>(a.status==='esgotado')-(b.status==='esgotado'))}
 function upd(){renderF();render()}
 
 // ---------- Grade ----------
