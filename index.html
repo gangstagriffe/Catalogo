@@ -63,9 +63,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ph{aspect-ratio:4/5;border-radius:var(--r-mid);overflow:hidden;position:relative;background:linear-gradient(160deg,var(--off),var(--bege2))}
 .gal .track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.gal .track::-webkit-scrollbar{display:none}
 .gal .track img{flex:0 0 100%;scroll-snap-align:center}
-.gdots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--off) 70%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.gdots button{width:7px;height:7px;border-radius:999px;background:color-mix(in srgb,var(--marrom) 33%,transparent);padding:0;transition:width .25s,background .25s}
-.gdots button.on{width:18px;background:var(--roxo)}
+.gdots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:0;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--off) 70%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* o dedo toca em 24 px; o ponto desenhado continua pequeno */
+.gdots button{width:24px;height:24px;padding:0;background:none;display:grid;place-items:center}
+.gdots button::before{content:"";width:7px;height:7px;border-radius:999px;background:color-mix(in srgb,var(--marrom) 33%,transparent);transition:width .25s,background .25s}
+.gdots button.on::before{width:18px;background:var(--roxo)}
+.so-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .nfotos{position:absolute;right:8px;bottom:8px;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--tinta);background:color-mix(in srgb,var(--off) 80%,transparent);padding:3px 8px;border-radius:999px}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:"Oswald";font-size:56px;color:color-mix(in srgb,var(--ouro) 53%,transparent)}
@@ -74,7 +77,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card h3{font-weight:500;font-size:14px;margin:10px 6px 2px}
 .card small{display:block;color:var(--marrom);font-size:11px;margin:0 6px}
 .card b{display:block;margin:6px 6px 4px;font-size:15px;font-weight:600}
-.sold{opacity:.55}
+.sold .ph img,.sold .ph .ini{opacity:.5}
 .empty{grid-column:1/-1;text-align:center;color:var(--marrom);padding:40px 0;line-height:1.7}
 /* Painéis laterais: filtros (esquerda) e sacola (direita) */
 .scrim{position:fixed;inset:0;background:#14151855;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
@@ -161,7 +164,7 @@ button:active,a:active,[onclick]:active,summary:active,select:active,.clk{backgr
 /* Toque de 44 px */
 .ib{width:44px;height:44px}.seg button{min-height:44px}.opt{min-height:44px;padding:11px 16px}
 .x,.close{width:44px;height:44px}
-.qty button{position:relative}.qty button::before,.gdots button::before{content:"";position:absolute;inset:-8px}.gdots button{position:relative}
+.qty button{position:relative}.qty button::before{content:"";position:absolute;inset:-8px}
 /* Foco visível e menos movimento */
 :focus-visible{outline:2px solid var(--roxo);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -248,7 +251,7 @@ function temaBtn(){var a=document.documentElement.dataset.tema||'auto';document.
 document.addEventListener('DOMContentLoaded',temaBtn);</script>
 </head>
 <body>
-<header class="hero"><div class="gangsta-logo logo" role="img" aria-label="Gangsta Griffe"></div><div class="htema"><button class="tema" onclick="trocaTema()" aria-label="Trocar tema"></button></div></header>
+<header class="hero"><h1 class="so-leitor">Gangsta Griffe · Catálogo</h1><div class="gangsta-logo logo" role="img" aria-label="Gangsta Griffe"></div><div class="htema"><button class="tema" onclick="trocaTema()" aria-label="Trocar tema"></button></div></header>
 
 <nav class="bar">
   <button class="ib" id="btnF" aria-label="Filtrar" title="Filtrar" onclick="openSide('f')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="badge" id="fCount"></span></button>
@@ -347,12 +350,12 @@ const uniq=a=>[...new Set(a)];
 function opts(key,list,label=x=>x){return `<div class="opts">${list.map(v=>`<button class="opt ${F[key].has(v)?'on':''}" onclick="tg('${key}','${esc(v)}')">${esc(label(v))}</button>`).join('')}</div>`}
 const ordTam=t=>{const k=['PP','P','M','G','GG','XG','XGG'].indexOf(String(t).toUpperCase());return k>=0?k-10:parseFloat(t)||999};
 function renderF(){const tams=uniq(items.flatMap(i=>i.tam||[])).sort((a,b)=>ordTam(a)-ordTam(b));
-  fBody.innerHTML=`<div class="grp"><h4>Ordenar</h4><div class="opts">${SORTS.map(s=>`<button class="opt ${F.sort===s.k?'on':''}" onclick="F.sort='${s.k}';upd()">${s.t}</button>`).join('')}</div></div>
-  <div class="grp"><h4>Categoria</h4>${opts('grp',uniq(items.map(i=>i.grp)))}</div>
-  <div class="grp"><h4>Marca</h4>${opts('mat',uniq(items.map(matOf)))}</div>
-  <div class="grp"><h4>Valor</h4>${opts('preco',PRICES.map(p=>p.k),k=>PRICES.find(p=>p.k===k).t)}</div>
-  ${tams.length?`<div class="grp"><h4>Tamanho</h4>${opts('tam',tams)}<p class="hint" style="margin-top:8px">Roupas: P ao GG · Calçados: número do pé</p></div>`:''}
-  <div class="grp"><h4>Disponibilidade</h4><div class="opts"><button class="opt ${F.disp?'on':''}" onclick="F.disp=!F.disp;upd()">Só disponíveis</button></div></div>`}
+  fBody.innerHTML=`<div class="grp"><h4 aria-level="3">Ordenar</h4><div class="opts">${SORTS.map(s=>`<button class="opt ${F.sort===s.k?'on':''}" onclick="F.sort='${s.k}';upd()">${s.t}</button>`).join('')}</div></div>
+  <div class="grp"><h4 aria-level="3">Categoria</h4>${opts('grp',uniq(items.map(i=>i.grp)))}</div>
+  <div class="grp"><h4 aria-level="3">Marca</h4>${opts('mat',uniq(items.map(matOf)))}</div>
+  <div class="grp"><h4 aria-level="3">Valor</h4>${opts('preco',PRICES.map(p=>p.k),k=>PRICES.find(p=>p.k===k).t)}</div>
+  ${tams.length?`<div class="grp"><h4 aria-level="3">Tamanho</h4>${opts('tam',tams)}<p class="hint" style="margin-top:8px">Roupas: P ao GG · Calçados: número do pé</p></div>`:''}
+  <div class="grp"><h4 aria-level="3">Disponibilidade</h4><div class="opts"><button class="opt ${F.disp?'on':''}" onclick="F.disp=!F.disp;upd()">Só disponíveis</button></div></div>`}
 function tg(k,v){F[k].has(v)?F[k].delete(v):F[k].add(v);upd()}
 function clearF(){const s=F.sort;F=blankF();F.sort=s;upd()}
 function filtered(){let r=items.filter(i=>(!ESP||i.de)&&(!F.grp.size||F.grp.has(i.grp))&&(!F.mat.size||F.mat.has(matOf(i)))
@@ -364,14 +367,16 @@ function upd(){renderF();render()}
 // ---------- Grade ----------
 // Mesma foto em tamanho menor, para miniaturas e cards (a ficha da peça usa a original).
 // Google Drive: troca o =w1200 do fim; Fornecedor: ids/123 vira ids/123-600-auto. Outros endereços ficam como estão.
-const fotoT=(u,w)=>String(u).replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[^=?]+)(=w\d+)?$/,`$1=w${w}`).replace(/^(https:\/\/[\w-]+\.vtexassets\.com\/arquivos\/ids\/\d+)(?=\/)/,`$1-${w}-auto`);
+const fotoT=(u,w)=>String(u).replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[^=?]+)(=w\d+)?$/,`$1=w${w}-rw`).replace(/^(https:\/\/[\w-]+\.vtexassets\.com\/arquivos\/ids\/\d+)(?=\/)/,`$1-${w}-auto`);
 // Se o tamanho menor falhar, volta para a foto original (uma vez só)
 const fotoErro=(el,u)=>{el.onerror=null;el.src=u};
 const fotosOf=i=>i.fotos&&i.fotos.length?i.fotos:(i.foto?[i.foto]:[]);
-const photo=(i,w)=>(i=>i.foto?`<img loading="lazy" decoding="async" src="${esc(w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
+// Foto grande da ficha: a do Drive vem em WebP; as outras ficam como estão
+const fotoG=u=>/^https:\/\/lh3\./.test(u)?fotoT(u,1200):u;
+const photo=(i,w,ja)=>(i=>i.foto?`<img ${ja?'fetchpriority="high"':'loading="lazy"'} decoding="async" src="${esc(w==="G"?fotoG(i.foto):w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
 // Carrossel da ficha: arrasta para o lado, pontinhos mostram a foto atual
-const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${photo(i)}${tag(i)}</div>`;
-  return `<div class="ph gal"><div class="track" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(f)}" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
+const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${photo(i,"G")}${tag(i)}</div>`;
+  return `<div class="ph gal"><div class="track" tabindex="0" role="group" aria-label="Fotos da peça" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(fotoG(f))}" data-o="${esc(f)}" onerror="fotoErro(this,this.dataset.o)" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
 function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
 function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
 const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'&&i.ult?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':i.grp==='Kits'?'<span class="tag kitc">Kit completo</span>':'';
@@ -382,7 +387,7 @@ function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid
   const ch=[...[...F.grp].map(v=>['grp',v,v]),...[...F.mat].map(v=>['mat',v,v]),...[...F.preco].map(v=>['preco',v,PRICES.find(p=>p.k===v).t]),...[...F.tam].map(v=>['tam',v,'Tam. '+v])];
   chips.innerHTML=ch.map(([k,v,t])=>`<button class="chip" onclick="tg('${k}','${esc(v)}')">${esc(t)} <b>✕</b></button>`).join('')+(F.disp?`<button class="chip" onclick="F.disp=false;upd()">Só disponíveis <b>✕</b></button>`:'');
   count.textContent=n?`${r.length} de ${items.length} peças`:'';
-  grid.innerHTML=r.map(i=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${esc(i.sku)}')"><div class="ph">${photo(i,600)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
+  grid.innerHTML=r.map((i,k)=>`<button class="card ${i.status==='esgotado'?'sold':''}" onclick="openP('${esc(i.sku)}')"><div class="ph">${photo(i,480,k<4)}${tag(i)}${fotosOf(i).length>1?`<span class="nfotos">${fotosOf(i).length} fotos</span>`:''}</div>
     <h3>${esc(i.name)}</h3><small>${esc(i.cat)}</small><b class="pr">${precoH(i)}</b></button>`).join('')
     ||(ESP?'<p class="empty">Nenhuma peça na Seleção Especial no momento.</p>':'')||(items.length?'':'<p class="empty">Novas peças em breve.</p>')||'<p class="empty">Nenhuma peça com esses filtros.<br><button class="btn ghost" style="width:auto;margin:14px auto 0;padding:10px 20px" onclick="clearF()">Limpar filtros</button></p>'}
 
@@ -392,7 +397,7 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
   const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
   sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
   <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
-  ${(i.tam||[]).length&&!out?`<div class="grp"><h4>Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button ${semTam(i,t)?`disabled aria-label="${esc(t)}, esgotado"`:''} class="opt ${t===selTam?'on':''}" data-t="${esc(t)}" onclick="pickTam(this,this.dataset.t)">${esc(t)}</button>`).join('')}</div></div>`:''}
+  ${(i.tam||[]).length&&!out?`<div class="grp"><h4 aria-level="3">Tamanho</h4><div class="opts" id="tamOpts">${i.tam.map(t=>`<button ${semTam(i,t)?`disabled aria-label="${esc(t)}, esgotado"`:''} class="opt ${t===selTam?'on':''}" data-t="${esc(t)}" onclick="pickTam(this,this.dataset.t)">${esc(t)}</button>`).join('')}</div></div>`:''}
   ${out?`<a class="btn" ${back?`href="${back}" target="_blank" rel="noopener"`:`href="#" onclick="msg('WhatsApp da loja ainda não cadastrado');return false"`}>Avisar quando voltar</a>`
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
@@ -419,7 +424,7 @@ function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.
   bagbar.textContent=`Ver sacola (${n}) · ${brl(tot)}`;
   bBody.innerHTML=lines.length?lines.map((b,k)=>`<div class="li"><div class="ph">${photo(b.i,200)}</div><div><h5>${esc(b.i.name)}</h5><small>${esc(b.sku)}${b.tam?' · Tam. '+esc(b.tam):''}</small><small>${brl(b.i.price)}</small></div>
     <div class="qty"><button onclick="bq(${k},-1)" aria-label="Menos">−</button><span>${b.q}</span><button onclick="bq(${k},1)" aria-label="Mais">+</button></div></div>`).join('')
-    +`<div class="grp" style="border:0"><h4>Seu nome (opcional)</h4><input id="cliNome" placeholder="Como podemos te chamar?" value="${esc(store.get('gangsta_nome')||'')}" oninput="store.set('gangsta_nome',this.value)"></div>`
+    +`<div class="grp" style="border:0"><h4 aria-level="3">Seu nome (opcional)</h4><input id="cliNome" placeholder="Como podemos te chamar?" value="${esc(store.get('gangsta_nome')||'')}" oninput="store.set('gangsta_nome',this.value)"></div>`
     :'<p class="empty">Sua sacola está vazia.<br>Toque numa peça e adicione.</p>';
   bFoot.innerHTML=lines.length?`<div class="tot"><span>Total estimado</span><span>${brl(tot)}</span></div>
     <button class="btn" onclick="sendWa()">Enviar pedido pelo WhatsApp</button>
