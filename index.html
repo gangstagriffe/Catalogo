@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="versao" content="202612290352">
+<meta name="versao" content="202612311716">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEF">
@@ -14,6 +14,7 @@
 <meta property="og:locale" content="pt_BR">
 
 <link rel="preconnect" href="https://script.google.com">
+<script>/* pede as peças já, sem esperar a página montar */window.__V=fetch('https://script.google.com/macros/s/AKfycbx-qdVaUqk58i0nAKP9d_4_rH_UK-23zTn4jgyFpJgl1HwKQu2BGvm4Rr-UclYpmGRR/exec?api=vitrine',{credentials:'omit'});window.__V.catch(()=>{})</script>
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="apple-touch-icon" href="icones/icone-180.png">
@@ -26,7 +27,7 @@
 <title>Gangsta Griffe · Catálogo</title>
 <link rel="icon" id="fav">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
 html{background:var(--bege)}
 :root{
@@ -72,6 +73,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .so-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .nfotos{position:absolute;right:8px;bottom:8px;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--tinta);background:color-mix(in srgb,var(--off) 80%,transparent);padding:3px 8px;border-radius:999px}
 .ph img{width:100%;height:100%;object-fit:cover}
+/* Setas e lupa da ficha */
+.fbt{position:absolute;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--tinta);background:color-mix(in srgb,var(--off) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fbt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fbt[hidden]{display:none}
+.fbt.ant{left:10px;top:50%;margin-top:-22px}.fbt.pro{right:10px;top:50%;margin-top:-22px}.fbt.lupa{right:10px;bottom:10px}.sheet .ph img{cursor:zoom-in}
+/* Foto em tela cheia */
+#zoom{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#0E0F11;color:#F9F9FA}
+#zoom::backdrop{background:#0E0F11}
+#zPalco{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:zoom-in;-webkit-user-select:none;user-select:none}#zPalco.perto{cursor:grab}#zPalco.perto~.ant,#zPalco.perto~.pro{display:none}
+#zImg{width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}#zImg.suave{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#zoom .fbt{background:#25272CD9;color:#F9F9FA}#zoom .fbt.x{right:12px;top:calc(12px + env(safe-area-inset-top))}
+#zN,#zDica{position:absolute;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:#25272CD9;font-size:14px;font-weight:500;white-space:nowrap;pointer-events:none}
+#zN{top:calc(17px + env(safe-area-inset-top))}#zN:empty{display:none}#zDica{bottom:calc(22px + env(safe-area-inset-bottom));transition:opacity .4s}#zDica.some{opacity:0}
+/* Aviso da primeira busca, por cima da moldura: não empurra a página */
+#grid{position:relative}.busca{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100% - 40px);padding:11px 18px;border-radius:18px;background:var(--off);color:var(--tinta);font-size:15px;line-height:1.4;text-align:center;box-shadow:0 8px 26px #14151822}
 .ph .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:"Oswald";font-size:56px;color:color-mix(in srgb,var(--ouro) 53%,transparent)}
 .tag{position:absolute;left:8px;top:8px;background:color-mix(in srgb,var(--off) 90%,transparent);color:var(--marrom);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
 .tag.last{background:var(--rosa);color:var(--alerta2)}
@@ -209,8 +224,8 @@ dialog::backdrop{background:color-mix(in srgb,var(--lilas) 18%,rgba(20,21,24,.32
 .scrim{background:color-mix(in srgb,var(--lilas) 18%,rgba(20,21,24,.32))!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important;backdrop-filter:blur(10px) saturate(140%)!important}
 .btn:not(.ghost):active, .btn:not(.ghost).clk, .bagbar:active, .bagbar.clk, .seg button:active{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--lilas)!important;color:var(--lilas-tx)!important}
 /* Primeira visita: moldura das peças enquanto carrega */
-.esq{pointer-events:none}.esq .ph,.esq h3,.esq small{background:linear-gradient(100deg,var(--bege2) 40%,var(--off) 50%,var(--bege2) 60%);background-size:200% 100%;animation:esq 1.4s linear infinite}
-.esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}
+.esq{pointer-events:none}.esq .ph,.esq h3,.esq small,.esq .pr{background:linear-gradient(100deg,var(--bege2) 40%,var(--off) 50%,var(--bege2) 60%);background-size:200% 100%;animation:esq 1.4s linear infinite}
+.esq h3{height:16px;width:80%;border-radius:8px}.esq small{display:block;height:12px;width:50%;border-radius:6px;margin-top:8px}.esq .pr{display:block;height:16px;width:45%;border-radius:8px}
 @keyframes esq{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.esq *{animation:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -291,6 +306,9 @@ document.addEventListener('DOMContentLoaded',temaBtn);</script>
   <footer id="bFoot"></footer>
 </aside>
 
+<dialog id="zoom" aria-label="Foto ampliada"><div id="zPalco"><img id="zImg" alt="" draggable="false"></div><div id="zN" role="status"></div>
+  <button class="fbt ant" id="zAnt" onclick="zAnda(-1)" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fbt pro" id="zPro" onclick="zAnda(1)" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="fbt x" onclick="zoom.close()" aria-label="Fechar foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="zDica"></div></dialog>
 <dialog id="dlg" onclick="if(event.target===this)this.close()"><div class="sheet" id="sheet"></div></dialog>
 <div class="toast" id="toast"></div>
 
@@ -379,14 +397,19 @@ const fotoErro=(el,u)=>{el.onerror=null;el.src=u};
 const fotosOf=i=>i.fotos&&i.fotos.length?i.fotos:(i.foto?[i.foto]:[]);
 // Foto grande da ficha: a do Drive vem em WebP; as outras ficam como estão
 const fotoG=u=>/^https:\/\/lh3\./.test(u)?fotoT(u,1200):u;
-const photo=(i,w,ja)=>(i=>i.foto?`<img ${ja?'fetchpriority="high"':'loading="lazy"'} decoding="async" src="${esc(w==="G"?fotoG(i.foto):w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
+// Enquanto a grande não chega, mostra a do card, que já está no aparelho
+const previa=u=>`style="background:center/cover no-repeat url(&quot;${esc(fotoT(u,480))}&quot;)"`;
+const photo=(i,w,ja)=>(i=>i.foto?`<img ${w==='G'?previa(i.foto)+' fetchpriority="high"':ja?'fetchpriority="high"':'loading="lazy"'} decoding="async" src="${esc(w==="G"?fotoG(i.foto):w?fotoT(i.foto,w):i.foto)}" data-o="${esc(i.foto)}" alt="${esc(i.name)}" onerror="fotoErro(this,this.dataset.o)">`:`<span class="ini">${esc((i.name||'?')[0])}</span>`)({...i,foto:fotosOf(i)[0]});
 // Carrossel da ficha: arrasta para o lado, pontinhos mostram a foto atual
-const gallery=i=>{const F=fotosOf(i);if(F.length<2)return `<div class="ph">${photo(i,"G")}${tag(i)}</div>`;
-  return `<div class="ph gal"><div class="track" tabindex="0" role="group" aria-label="Fotos da peça" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(fotoG(f))}" data-o="${esc(f)}" onerror="fotoErro(this,this.dataset.o)" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':''}>`).join('')}</div>${tag(i)}<div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
-function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k))}
+const gallery=i=>{const F=fotosOf(i);const lupa=F.length?`<button class="fbt lupa" onclick="abreZoom()" aria-label="Ampliar foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.4 15.4 20 20M10.5 8v5M8 10.5h5"/></svg></button>`:'';if(F.length<2)return `<div class="ph">${photo(i,"G")}${tag(i)}${lupa}</div>`;
+  return `<div class="ph gal"><div class="track" tabindex="0" role="group" aria-label="Fotos da peça" onscroll="galDots(this)">${F.map((f,k)=>`<img src="${esc(fotoG(f))}" data-o="${esc(f)}" onerror="fotoErro(this,this.dataset.o)" alt="${esc(i.name)} · foto ${k+1}" ${k?'loading="lazy"':previa(f)+' fetchpriority="high"'}>`).join('')}</div>${tag(i)}${lupa}
+    <button class="fbt ant" onclick="galAnda(this,-1)" aria-label="Foto anterior" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fbt pro" onclick="galAnda(this,1)" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="gdots">${F.map((_,k)=>`<button class="${k?'':'on'}" aria-label="Foto ${k+1}" onclick="galGo(this,${k})"></button>`).join('')}</div></div>`};
+function galDots(t){const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.gdots button').forEach((b,j)=>b.classList.toggle('on',j===k));const g=t.parentElement;g.querySelector('.ant').hidden=k<1;g.querySelector('.pro').hidden=k>=t.children.length-1}
+const galK=t=>Math.round(t.scrollLeft/t.clientWidth);
+function galAnda(b,d){const t=b.closest('.gal').querySelector('.track');galGo(b,Math.max(0,Math.min(t.children.length-1,galK(t)+d)))}
 function galGo(b,k){const t=b.closest('.gal').querySelector('.track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'})}
 const tag=i=>i.de&&i.status!=='esgotado'?'<span class="tag esp">Seleção especial</span>':i.status==='encomenda'?'<span class="tag esp">Sob encomenda</span>':i.status==='ultimas'&&i.ult?'<span class="tag last">Últimas peças</span>':i.status==='esgotado'?'<span class="tag">Esgotado</span>':i.grp==='Kits'?'<span class="tag kitc">Kit completo</span>':'';
-function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small></div>'.repeat(6)+'<p class="sr" role="status">Carregando as peças</p>'
+function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid.setAttribute('aria-busy',ESTADO==='carregando');grid.innerHTML=ESTADO==='carregando'?'<div class="card esq" aria-hidden="true"><div class="ph"></div><h3></h3><small></small><b class="pr"></b></div>'.repeat(6)+'<p class="busca" role="status">Buscando as peças…</p>'
     :'<p class="empty" role="alert">Não consegui carregar as peças.<br>Confira sua internet.<br><button class="btn" style="width:auto;margin:18px auto 0;padding:12px 26px" onclick="buscarPecas()">Tentar de novo</button></p>';return}
   grid.removeAttribute('aria-busy');const r=filtered(),n=F.grp.size+F.mat.size+F.preco.size+F.tam.size+(F.disp?1:0);
   fCount.textContent=n||'';fApply.textContent=`Ver ${r.length} ${r.length===1?'peça':'peças'}`;
@@ -398,8 +421,8 @@ function render(){if(ESTADO!=='ok'){chips.innerHTML='';count.textContent='';grid
     ||(ESP?'<p class="empty">Nenhuma peça na Seleção Especial no momento.</p>':'')||(items.length?'':'<p class="empty">Novas peças em breve.</p>')||'<p class="empty">Nenhuma peça com esses filtros.<br><button class="btn ghost" style="width:auto;margin:14px auto 0;padding:10px 20px" onclick="clearF()">Limpar filtros</button></p>'}
 
 // ---------- Ficha da peça ----------
-let selTam=null,selQ=1;
-function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+encodeURIComponent(sku));selTam=(i.tam||[]).length===1?i.tam[0]:null;selQ=1;
+let selTam=null,selQ=1,ficha=null;
+function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;ficha=i;setHash('#'+encodeURIComponent(sku));selTam=(i.tam||[]).length===1?i.tam[0]:null;selQ=1;
   const out=i.status==='esgotado',back=wa(`Olá! A peça ${i.name} (${i.sku}) vai voltar ao estoque?`);
   sheet.innerHTML=`<div style="position:relative">${gallery(i)}<button class="close" onclick="dlg.close()" aria-label="Fechar">✕</button></div>
   <h2>${esc(i.name)}</h2><p class="price pr">${precoH(i)}</p>
@@ -408,7 +431,46 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;setHash('#'+
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
   <p class="mat fimficha">${esc(i.cat)} · ${esc(i.sku)}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
-  dlg.showModal()}
+  dlg.showModal();
+  // as outras fotos vêm logo depois da primeira: ao passar para o lado, já estão prontas
+  const im=[...sheet.querySelectorAll('.track img')];if(im.length>1)im[0].decode().catch(()=>{}).then(()=>im.slice(1).forEach(x=>{x.loading='eager'}))}
+sheet.addEventListener('click',e=>{if(e.target.matches('.ph img'))abreZoom()});
+
+// ---------- Foto em tela cheia, com zoom ----------
+// Pinça, dois toques, roda do mouse ou clique. Ampliada, arrasta para ver os detalhes; no tamanho normal, arrastar para o lado troca a foto.
+const ZMAX=5,zP=new Map();let Z=null,zG=null,zToque=null;
+function abreZoom(){if(!ficha)return;const t=sheet.querySelector('.track');Z={F:fotosOf(ficha)};if(!Z.F.length)return;
+  const mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;zDica.textContent=mouse?'Clique para ampliar':'Dois toques ou dois dedos para ampliar';zDica.classList.remove('some');clearTimeout(abreZoom.t);abreZoom.t=setTimeout(()=>zDica.classList.add('some'),2600);
+  zP.clear();zG=null;zoom.showModal();zFoto(t?galK(t):0)}
+function zFoto(k){const u=Z.F[k];Object.assign(Z,{k,s:1,x:0,y:0});zPoe();zImg.alt=ficha.name+' · foto '+(k+1);
+  zImg.style.background=`center/contain no-repeat url("${fotoT(u,480)}")`;zImg.onerror=()=>fotoErro(zImg,u);zImg.src=fotoG(u);
+  const g=/^https:\/\/lh3\./.test(u)?fotoT(u,2000):'';if(g){const n=new Image();n.onload=()=>{if(zoom.open&&Z.k===k){zImg.onerror=null;zImg.src=g}};n.src=g}
+  zN.textContent=Z.F.length>1?`${k+1} de ${Z.F.length}`:'';zAnt.hidden=k<1;zPro.hidden=k>=Z.F.length-1}
+const zAnda=d=>{const k=Z.k+d;if(k>=0&&k<Z.F.length)zFoto(k)};
+// Aplica o zoom sem deixar a foto fugir da tela
+function zPoe(suave){const W=zPalco.clientWidth,H=zPalco.clientHeight,r=zImg.naturalWidth?zImg.naturalWidth/zImg.naturalHeight:.75,w=Math.min(W,H*r),h=w/r;
+  if(Z.s>1){const mx=Math.max(0,(w*Z.s-W)/2),my=Math.max(0,(h*Z.s-H)/2);Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y));zDica.classList.add('some')}
+  zImg.classList.toggle('suave',!!suave);zPalco.classList.toggle('perto',Z.s>1);zImg.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+// Muda o zoom mantendo parado o ponto tocado
+function zEm(s,px,py,suave){s=Math.max(1,Math.min(ZMAX,s));const cx=px-zPalco.clientWidth/2,cy=py-zPalco.clientHeight/2,f=s/Z.s;Z.x=cx-(cx-Z.x)*f;Z.y=cy-(cy-Z.y)*f;Z.s=s;if(s===1)Z.x=Z.y=0;zPoe(suave)}
+const zMeio=()=>{const [a,b]=[...zP.values()];return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}:{x:a.x,y:a.y,d:0}};
+const zComeca=()=>{const m=zMeio();zG={...m,s:Z.s,x0:Z.x,y0:Z.y,t:zG?zG.t:Date.now(),multi:zP.size>1||!!(zG&&zG.multi)}};
+zPalco.addEventListener('pointerdown',e=>{if(e.button)return;zP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{zPalco.setPointerCapture(e.pointerId)}catch(x){}if(zP.size===1)zG=null;zComeca()});
+zPalco.addEventListener('pointermove',e=>{if(!zP.has(e.pointerId)||!zG)return;zP.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=zMeio();
+  if(zP.size>1){const s=Math.max(1,Math.min(ZMAX,zG.s*m.d/zG.d)),f=s/zG.s,W=zPalco.clientWidth/2,H=zPalco.clientHeight/2;Z.s=s;Z.x=m.x-W-(zG.x-W-zG.x0)*f;Z.y=m.y-H-(zG.y-H-zG.y0)*f;zPoe()}
+  else{Z.x=zG.x0+m.x-zG.x;Z.y=Z.s>1?zG.y0+m.y-zG.y:0;zPoe()}});
+function zSolta(e){const p=zP.get(e.pointerId);if(!p)return;zP.delete(e.pointerId);if(zP.size){zComeca();return}
+  const g=zG,dx=p.x-g.x,dy=p.y-g.y,parado=!g.multi&&Math.hypot(dx,dy)<10&&Date.now()-g.t<350;zG=null;if(e.type==='pointercancel'){if(Z.s<=1)Z.x=Z.y=0;zPoe(true);return}
+  if(parado){const dois=zToque&&Date.now()-zToque.t<320&&Math.hypot(p.x-zToque.x,p.y-zToque.y)<40;
+    if(e.pointerType==='mouse'||dois){zToque=null;zEm(Z.s>1?1:2.5,p.x,p.y,true)}else{zToque={...p,t:Date.now()};if(Z.s<=1){Z.x=0;zPoe()}}return}
+  if(Z.s<=1.02){Z.s=1;Z.x=Z.y=0;if(!g.multi){if(dy>110&&dy>Math.abs(dx)*1.5){zoom.close();return}
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){const k=Z.k;zAnda(dx<0?1:-1);if(Z.k!==k)return}}}zPoe(true)}
+zPalco.addEventListener('pointerup',zSolta);zPalco.addEventListener('pointercancel',zSolta);
+zPalco.addEventListener('wheel',e=>{e.preventDefault();zEm(Z.s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),e.clientX,e.clientY)},{passive:false});
+['gesturestart','gesturechange'].forEach(n=>zoom.addEventListener(n,e=>e.preventDefault(),{passive:false})); // Safari: não amplia a página toda
+zoom.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();zAnda(d)}else if(e.key==='+'||e.key==='=')zEm(Z.s*1.5,innerWidth/2,innerHeight/2,true);else if(e.key==='-')zEm(Z.s/1.5,innerWidth/2,innerHeight/2,true)});
+zoom.addEventListener('close',()=>{const t=sheet.querySelector('.track');if(t&&Z)t.scrollTo({left:Z.k*t.clientWidth,behavior:'instant'});zImg.removeAttribute('src');zImg.style.background=''}); // a ficha fica na foto que a pessoa estava vendo
+addEventListener('resize',()=>{if(zoom.open)zPoe()});
 function pickTam(el,t){selTam=t;el.parentElement.classList.remove('tamfalta');document.querySelectorAll('#tamOpts .opt').forEach(b=>b.classList.toggle('on',b===el))}
 function q(d){selQ=Math.max(1,Math.min(9,selQ+d));document.getElementById('selQ').textContent=selQ}
 dlg.addEventListener('close',()=>setHash(location.pathname));
@@ -456,9 +518,10 @@ let buscando=false,ultima='';
 function aplicarVitrine(txt){const v=JSON.parse(txt);if(!v||!Array.isArray(v.pub))throw new Error('Resposta inválida');if(txt===ultima&&ESTADO==='ok')return;ultima=txt;
   items=v.pub.map(i=>({tam:[],...i}));comPromo();WHATS=v.whats||'';ESTADO='ok';drawContato();upd();renderBag()}
 async function buscarPecas(){if(buscando)return;buscando=true;if(ESTADO==='erro'){ESTADO='carregando';render()}
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
-  try{const r=await fetch(window.__GANGSTA_API__+'?api=vitrine',{credentials:'omit',signal:c.signal});if(!r.ok)throw new Error(r.status);const txt=await r.text();aplicarVitrine(txt);store.set('gangsta_vitrine',txt)}
-  catch(e){if(ESTADO!=='ok'){ESTADO='erro';render()}}finally{clearTimeout(t);buscando=false;abrirPedida()}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000),cedo=window.__V;window.__V=null;
+  const demora=setTimeout(()=>{const b=grid.querySelector('.busca');if(b)b.innerHTML='Ainda buscando.<br>A primeira visita demora mais. A próxima abre na hora.'},4000);
+  try{const r=await(cedo?Promise.race([cedo,new Promise((_,n)=>c.signal.addEventListener('abort',()=>n(new Error('Demorou demais'))))]):fetch(window.__GANGSTA_API__+'?api=vitrine',{credentials:'omit',signal:c.signal}));if(!r.ok)throw new Error(r.status);const txt=await r.text();aplicarVitrine(txt);store.set('gangsta_vitrine',txt)}
+  catch(e){if(ESTADO!=='ok'){ESTADO='erro';render()}}finally{clearTimeout(t);clearTimeout(demora);buscando=false;abrirPedida()}}
 if(window.__GANGSTA_API__&&!SRV){const g=store.get('gangsta_vitrine');if(g)try{aplicarVitrine(g)}catch(e){}buscarPecas();
   let vista=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-vista>3e5){vista=Date.now();buscarPecas()}})}
 upd();renderBag();abrirPedida();
