@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="versao" content="202612311716">
+<meta name="versao" content="202612311719">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEF">
@@ -80,6 +80,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* Foto em tela cheia */
 #zoom{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#0E0F11;color:#F9F9FA}
 #zoom::backdrop{background:#0E0F11}
+/* iPhone: dois dedos ou dois toques nunca ampliam a página com a ficha ou a foto aberta */
+#dlg,#dlg *{touch-action:pan-x pan-y}#zoom,#zoom *{touch-action:none}
 #zPalco{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:zoom-in;-webkit-user-select:none;user-select:none}#zPalco.perto{cursor:grab}#zPalco.perto~.ant,#zPalco.perto~.pro{display:none}
 #zImg{width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}#zImg.suave{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 #zoom .fbt{background:#25272CD9;color:#F9F9FA}#zoom .fbt.x{right:12px;top:calc(12px + env(safe-area-inset-top))}
@@ -431,17 +433,30 @@ function openP(sku){const i=items.find(x=>x.sku===sku);if(!i)return;ficha=i;setH
    :`<div class="row"><div class="qty"><button onclick="q(-1)" aria-label="Menos">−</button><span id="selQ">1</span><button onclick="q(1)" aria-label="Mais">+</button></div>
      <button class="btn" onclick="addBag('${esc(i.sku)}')">Adicionar à sacola</button></div>`}
   <p class="mat fimficha">${esc(i.cat)} · ${esc(i.sku)}</p>${!out&&wa('')?`<a class="duvida" href="${wa(`Olá! Tenho uma dúvida sobre ${i.name} (${i.sku}).`)}" target="_blank" rel="noopener">Dúvida sobre esta peça? Chamar no WhatsApp</a>`:''}`;
-  dlg.showModal();
+  dlg.showModal();travaPagina();
   // as outras fotos vêm logo depois da primeira: ao passar para o lado, já estão prontas
   const im=[...sheet.querySelectorAll('.track img')];if(im.length>1)im[0].decode().catch(()=>{}).then(()=>im.slice(1).forEach(x=>{x.loading='eager'}))}
 sheet.addEventListener('click',e=>{if(e.target.matches('.ph img'))abreZoom()});
 
 // ---------- Foto em tela cheia, com zoom ----------
 // Pinça, dois toques, roda do mouse ou clique. Ampliada, arrasta para ver os detalhes; no tamanho normal, arrastar para o lado troca a foto.
+// Trava o zoom da página (o do Safari) enquanto a ficha ou a foto está aberta. O limite na viewport também desfaz um zoom que já estava ligado.
+const vpMeta=document.querySelector('meta[name=viewport]'),vpBase=vpMeta.content,vv=window.visualViewport;
+function travaPagina(){const c=vpBase+(dlg.open||zoom.open?', maximum-scale=1':'');if(vpMeta.content!==c)vpMeta.content=c}
+[dlg,zoom].forEach(d=>{['gesturestart','gesturechange','gestureend'].forEach(n=>d.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+  d.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});d.addEventListener('close',travaPagina)});
+// Dois dedos na foto da ficha: abre o visualizador, já ampliado
+let abrePinca=0;const entre=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+sheet.addEventListener('touchstart',e=>{abrePinca=0;if(e.touches.length===2){e.preventDefault();if(e.target.closest('.ph'))abrePinca=entre(e)}},{passive:false});
+sheet.addEventListener('touchmove',e=>{if(abrePinca&&e.touches.length===2&&entre(e)>abrePinca*1.12){abrePinca=0;abreZoom();if(Z&&zoom.open){Z.s=2;zPoe(true)}}},{passive:true});
+// Se mesmo assim a página estiver ampliada, o visualizador ocupa só a parte visível: o ✕ e as setas nunca saem da tela
+function zCabe(){if(!vv||!zoom.open)return;const s=zoom.style,g=vv.scale>1.01;s.left=g?vv.offsetLeft+'px':'';s.top=g?vv.offsetTop+'px':'';s.right=s.bottom=g?'auto':'';s.width=g?vv.width+'px':'';s.height=g?vv.height+'px':'';if(Z)zPoe()}
+if(vv)['resize','scroll'].forEach(n=>vv.addEventListener(n,zCabe));
+const zC=()=>{const r=zPalco.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const ZMAX=5,zP=new Map();let Z=null,zG=null,zToque=null;
 function abreZoom(){if(!ficha)return;const t=sheet.querySelector('.track');Z={F:fotosOf(ficha)};if(!Z.F.length)return;
   const mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;zDica.textContent=mouse?'Clique para ampliar':'Dois toques ou dois dedos para ampliar';zDica.classList.remove('some');clearTimeout(abreZoom.t);abreZoom.t=setTimeout(()=>zDica.classList.add('some'),2600);
-  zP.clear();zG=null;zoom.showModal();zFoto(t?galK(t):0)}
+  zP.clear();zG=null;zoom.showModal();travaPagina();zCabe();zFoto(t?galK(t):0)}
 function zFoto(k){const u=Z.F[k];Object.assign(Z,{k,s:1,x:0,y:0});zPoe();zImg.alt=ficha.name+' · foto '+(k+1);
   zImg.style.background=`center/contain no-repeat url("${fotoT(u,480)}")`;zImg.onerror=()=>fotoErro(zImg,u);zImg.src=fotoG(u);
   const g=/^https:\/\/lh3\./.test(u)?fotoT(u,2000):'';if(g){const n=new Image();n.onload=()=>{if(zoom.open&&Z.k===k){zImg.onerror=null;zImg.src=g}};n.src=g}
@@ -452,12 +467,12 @@ function zPoe(suave){const W=zPalco.clientWidth,H=zPalco.clientHeight,r=zImg.nat
   if(Z.s>1){const mx=Math.max(0,(w*Z.s-W)/2),my=Math.max(0,(h*Z.s-H)/2);Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y));zDica.classList.add('some')}
   zImg.classList.toggle('suave',!!suave);zPalco.classList.toggle('perto',Z.s>1);zImg.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
 // Muda o zoom mantendo parado o ponto tocado
-function zEm(s,px,py,suave){s=Math.max(1,Math.min(ZMAX,s));const cx=px-zPalco.clientWidth/2,cy=py-zPalco.clientHeight/2,f=s/Z.s;Z.x=cx-(cx-Z.x)*f;Z.y=cy-(cy-Z.y)*f;Z.s=s;if(s===1)Z.x=Z.y=0;zPoe(suave)}
+function zEm(s,px,py,suave){s=Math.max(1,Math.min(ZMAX,s));const c=zC(),cx=px-c.x,cy=py-c.y,f=s/Z.s;Z.x=cx-(cx-Z.x)*f;Z.y=cy-(cy-Z.y)*f;Z.s=s;if(s===1)Z.x=Z.y=0;zPoe(suave)}
 const zMeio=()=>{const [a,b]=[...zP.values()];return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}:{x:a.x,y:a.y,d:0}};
 const zComeca=()=>{const m=zMeio();zG={...m,s:Z.s,x0:Z.x,y0:Z.y,t:zG?zG.t:Date.now(),multi:zP.size>1||!!(zG&&zG.multi)}};
 zPalco.addEventListener('pointerdown',e=>{if(e.button)return;zP.set(e.pointerId,{x:e.clientX,y:e.clientY});try{zPalco.setPointerCapture(e.pointerId)}catch(x){}if(zP.size===1)zG=null;zComeca()});
 zPalco.addEventListener('pointermove',e=>{if(!zP.has(e.pointerId)||!zG)return;zP.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=zMeio();
-  if(zP.size>1){const s=Math.max(1,Math.min(ZMAX,zG.s*m.d/zG.d)),f=s/zG.s,W=zPalco.clientWidth/2,H=zPalco.clientHeight/2;Z.s=s;Z.x=m.x-W-(zG.x-W-zG.x0)*f;Z.y=m.y-H-(zG.y-H-zG.y0)*f;zPoe()}
+  if(zP.size>1){const s=Math.max(1,Math.min(ZMAX,zG.s*m.d/zG.d)),f=s/zG.s,{x:W,y:H}=zC();Z.s=s;Z.x=m.x-W-(zG.x-W-zG.x0)*f;Z.y=m.y-H-(zG.y-H-zG.y0)*f;zPoe()}
   else{Z.x=zG.x0+m.x-zG.x;Z.y=Z.s>1?zG.y0+m.y-zG.y:0;zPoe()}});
 function zSolta(e){const p=zP.get(e.pointerId);if(!p)return;zP.delete(e.pointerId);if(zP.size){zComeca();return}
   const g=zG,dx=p.x-g.x,dy=p.y-g.y,parado=!g.multi&&Math.hypot(dx,dy)<10&&Date.now()-g.t<350;zG=null;if(e.type==='pointercancel'){if(Z.s<=1)Z.x=Z.y=0;zPoe(true);return}
@@ -465,9 +480,9 @@ function zSolta(e){const p=zP.get(e.pointerId);if(!p)return;zP.delete(e.pointerI
     if(e.pointerType==='mouse'||dois){zToque=null;zEm(Z.s>1?1:2.5,p.x,p.y,true)}else{zToque={...p,t:Date.now()};if(Z.s<=1){Z.x=0;zPoe()}}return}
   if(Z.s<=1.02){Z.s=1;Z.x=Z.y=0;if(!g.multi){if(dy>110&&dy>Math.abs(dx)*1.5){zoom.close();return}
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){const k=Z.k;zAnda(dx<0?1:-1);if(Z.k!==k)return}}}zPoe(true)}
+['touchstart','touchend'].forEach(n=>zPalco.addEventListener(n,e=>e.preventDefault(),{passive:false})); // iPhone: dois toques não ampliam a página
 zPalco.addEventListener('pointerup',zSolta);zPalco.addEventListener('pointercancel',zSolta);
 zPalco.addEventListener('wheel',e=>{e.preventDefault();zEm(Z.s*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),e.clientX,e.clientY)},{passive:false});
-['gesturestart','gesturechange'].forEach(n=>zoom.addEventListener(n,e=>e.preventDefault(),{passive:false})); // Safari: não amplia a página toda
 zoom.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();zAnda(d)}else if(e.key==='+'||e.key==='=')zEm(Z.s*1.5,innerWidth/2,innerHeight/2,true);else if(e.key==='-')zEm(Z.s/1.5,innerWidth/2,innerHeight/2,true)});
 zoom.addEventListener('close',()=>{const t=sheet.querySelector('.track');if(t&&Z)t.scrollTo({left:Z.k*t.clientWidth,behavior:'instant'});zImg.removeAttribute('src');zImg.style.background=''}); // a ficha fica na foto que a pessoa estava vendo
 addEventListener('resize',()=>{if(zoom.open)zPoe()});
