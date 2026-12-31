@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="versao" content="202612311723">
+<meta name="versao" content="202612312140">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEF">
@@ -171,6 +171,7 @@ button:active,a:active,[onclick]:active,summary:active,select:active,.clk{backgr
 .tag.esp{background:var(--ouro-bg);color:var(--ouro-tx)}
 /* Leis de UX */
 .tamfalta{outline:2px solid var(--alerta2);outline-offset:6px;border-radius:14px;animation:tremer .3s}@keyframes tremer{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pagerro{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--rosa);color:var(--alerta);font-size:14px;line-height:1.4}#bFoot .btn.ghost{margin-top:8px}.fim ul{list-style:none;padding:0;margin:0 0 14px;color:var(--tinta);font-size:14px;line-height:1.6}
 .fim{text-align:center;padding:28px 18px}.fim .okc svg{width:56px;height:56px;fill:none;stroke:var(--roxo);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.fim h2{margin:8px 0}.fim p{color:var(--marrom);line-height:1.5;margin:0 0 18px}
 .mat.fimficha{margin-top:16px;font-size:13px}.duvida{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--marrom);font-size:14px;margin-top:4px}
 .toast{white-space:nowrap}
@@ -496,6 +497,7 @@ addEventListener('hashchange',()=>{const k=decodeURIComponent(location.hash.slic
 let bag=[];try{bag=JSON.parse(store.get('gangsta_sacola')||'[]')}catch(e){}
 const saveBag=()=>{store.set('gangsta_sacola',JSON.stringify(bag));renderBag()};
 const semTam=(i,t)=>!!t&&(i.esg||[]).includes(t); // tamanho esgotado
+let PAG=false,pagando=false,pagErro='';
 const bagLines=()=>bag.map(b=>({...b,i:items.find(x=>x.sku===b.sku)})).filter(b=>b.i&&b.i.status!=='esgotado'&&!semTam(b.i,b.tam));
 function addBag(sku){const i=items.find(x=>x.sku===sku);
   if((i.tam||[]).length&&!selTam){const g=document.getElementById('tamOpts');if(g){g.classList.remove('tamfalta');void g.offsetWidth;g.classList.add('tamfalta');g.scrollIntoView({behavior:'smooth',block:'center'})}msg('Escolha um tamanho');return}
@@ -511,8 +513,41 @@ function renderBag(){if(ESTADO==='ok')bag=bag.filter(b=>items.some(x=>x.sku===b.
     +`<div class="grp" style="border:0"><h4 aria-level="3">Seu nome (opcional)</h4><input id="cliNome" placeholder="Como podemos te chamar?" value="${esc(store.get('gangsta_nome')||'')}" oninput="store.set('gangsta_nome',this.value)"></div>`
     :'<p class="empty">Sua sacola está vazia.<br>Toque numa peça e adicione.</p>';
   bFoot.innerHTML=lines.length?`<div class="tot"><span>Total estimado</span><span>${brl(tot)}</span></div>
-    <button class="btn" onclick="sendWa()">Enviar pedido pelo WhatsApp</button>
-    <p class="hint">Você não paga aqui. A Gangsta confirma disponibilidade, entrega e pagamento com você pelo WhatsApp.</p>`:''}
+    ${pagErro?`<p class="pagerro" role="alert">${esc(pagErro)}</p>`:''}${podePagar(lines)?`<button class="btn" onclick="pagar()" ${pagando?'disabled':''}>${pagando?'Abrindo o pagamento…':'Pagar com Pix ou cartão'}</button>
+    <button class="btn ghost" onclick="sendWa()" ${pagando?'disabled':''}>Pedir pelo WhatsApp</button>
+    <p class="hint">O pagamento abre na página segura da InfinitePay. A entrega é combinada pelo WhatsApp, e o frete, se houver, é cobrado à parte.</p>`
+    :`<button class="btn" onclick="sendWa()">Enviar pedido pelo WhatsApp</button>
+    <p class="hint">Você não paga aqui. A Gangsta confirma disponibilidade, entrega e pagamento com você pelo WhatsApp.</p>`}`:''}
+
+// ---------- Pagamento (InfinitePay) ----------
+// O servidor confere preço e estoque, cria o link e só ele diz se foi pago. Aqui nunca se decide isso pelo endereço da página.
+// Peça sob encomenda continua só no WhatsApp: precisa combinar o prazo antes.
+function podePagar(l){return PAG&&!!window.__GANGSTA_API__&&l.every(b=>b.i.status==='ok'||b.i.status==='ultimas')}
+async function servidor(corpo){const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);
+  try{const r=await fetch(window.__GANGSTA_API__,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo),signal:c.signal}),j=await r.json();if(j.erro){const e=new Error(j.erro);e.srv=true;throw e}return j}finally{clearTimeout(t)}}
+async function pagar(){if(pagando)return;const l=bagLines();if(!l.length)return;pagando=true;pagErro='';renderBag();
+  const nome=(store.get('gangsta_nome')||'').trim(),total=l.reduce((a,b)=>a+b.q*Math.round(b.i.price*100),0);
+  try{const r=await servidor({acao:'pagar',nome,total,itens:l.map(b=>({sku:b.sku,tam:b.tam||null,q:b.q}))});
+    store.set('gangsta_pedido',JSON.stringify({quando:Date.now(),pedido:r.pedido,nome,total:total/100,linhas:l.map(b=>`${b.q}x ${b.i.name} | ${b.sku}${b.tam?' | Tam. '+b.tam:''}`)}));location.href=r.link}
+  catch(e){pagando=false;pagErro=e.srv?e.message:'Não consegui abrir o pagamento. Confira sua internet e tente de novo, ou peça pelo WhatsApp.';renderBag()}}
+addEventListener('pageshow',e=>{if(e.persisted&&pagando){pagando=false;renderBag()}});
+// Pelo ícone da tela de início, o pagamento abre em outra janela: ao voltar para cá, pergunta se o pedido foi pago, para ninguém pagar duas vezes
+let olhou=0;async function verPedido(){let g={};try{g=JSON.parse(store.get('gangsta_pedido')||'{}')}catch(e){}if(pagando&&document.visibilityState==='visible'){pagando=false;renderBag()}
+  if(!g.pedido||Date.now()-g.quando>72e5||!window.__GANGSTA_API__||new URLSearchParams(location.search).get('order_nsu')||Date.now()-olhou<4000)return;olhou=Date.now();
+  try{const r=await servidor({acao:'conferir',pedido:g.pedido});if(r.pago&&!dlg.open){closeSide();pagoOk(g)}}catch(e){/* tenta na próxima volta */}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verPedido()});
+// Volta do pagamento: confirma com o servidor, com algumas tentativas, porque o cartão pode levar segundos
+const tela=(ic,t,p,b)=>`<div class="fim">${ic?`<div class="okc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="${ic}"/></svg></div>`:''}<h2>${t}</h2>${p}${b||''}</div>`;
+const zapPedido=g=>(t,m,k)=>{const u=wa(`Olá, Gangsta! 👑${g.nome?' Sou '+g.nome+'.':''} ${m}${g.linhas?'\n\n'+g.linhas.map(x=>'• '+x).join('\n'):''}${g.total?`\n\nTotal: ${brl(g.total)}`:''}`);return u?`<a class="btn ${k||''}" href="${u}" target="_blank" rel="noopener">${t}</a>`:''};
+function pagoOk(g){if(g.linhas){bag=[];saveBag()}store.set('gangsta_pedido','{}');ficha=null;
+  sheet.innerHTML=tela('M7.5 12.5l3 3 6-6.5','Pagamento confirmado!',`<p role="status">Pedido <b>${esc(g.pedido)}</b>${g.total?' · '+brl(g.total):''}<br>Agora é só combinar a entrega com a loja.</p>`,zapPedido(g)('Combinar a entrega',`Paguei o pedido ${g.pedido} pelo catálogo. Como fica a entrega?`)+'<button class="btn ghost" style="margin-top:8px" onclick="dlg.close()">Continuar vendo peças</button>');if(!dlg.open)dlg.showModal();travaPagina()}
+async function voltaPagamento(){const u=new URLSearchParams(location.search),pedido=u.get('order_nsu')||'',tr=u.get('transaction_nsu')||'';if(!pedido||!window.__GANGSTA_API__)return;
+  let g={};try{g=JSON.parse(store.get('gangsta_pedido')||'{}')}catch(e){}if(g.pedido!==pedido)g={pedido};
+  const zap=zapPedido(g);
+  ficha=null;sheet.innerHTML=tela('M12 6.5v6l3.5 2','Confirmando o pagamento…','<p role="status">Falta pouco. Não feche esta página.</p>');if(!dlg.open)dlg.showModal();travaPagina();
+  let pago=false;for(const espera of [0,2500,4000,6000]){if(espera)await new Promise(r=>setTimeout(r,espera));try{const r=await servidor({acao:'conferir',pedido,transacao:tr,slug:u.get('slug')||''});if(r.pago){pago=true;if(!g.total)g.total=r.total/100;break}}catch(e){if(e.srv)break}}
+  if(pago)pagoOk(g);
+  else sheet.innerHTML=tela('M12 7v6M12 16.6v.1','Ainda não recebemos a confirmação',`<p role="alert">Se você já pagou, não pague de novo. Confira outra vez ou fale com a loja.<br>Pedido <b>${esc(pedido)}</b></p>`,`<button class="btn" onclick="voltaPagamento()">Conferir de novo</button>`+zap('Falar com a loja',`Fiz o pagamento do pedido ${pedido} pelo catálogo e a página ainda não confirmou. Podem conferir?`,'ghost'))}
 function sendWa(){const lines=bagLines(),tot=lines.reduce((a,b)=>a+b.q*b.i.price,0),nome=(store.get('gangsta_nome')||'').trim();
   const t=`Olá, Gangsta! 👑${nome?' Sou '+nome+'.':''} Quero fazer este pedido pelo catálogo:\n\n`+
     lines.map(b=>`• ${b.q}x ${b.i.name} | ${b.sku}${b.tam?' | Tam. '+b.tam:''} | ${brl(b.i.price*b.q)}`).join('\n')+
@@ -522,7 +557,7 @@ function sendWa(){const lines=bagLines(),tot=lines.reduce((a,b)=>a+b.q*b.i.price
   sheet.innerHTML=`<div class="fim"><div class="okc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></div><h2>Pedido enviado!</h2><p>Sua conversa abriu no WhatsApp da Gangsta Griffe.<br>Confirme o envio por lá: a loja responde com disponibilidade, pagamento e entrega.</p><button class="btn" onclick="dlg.close()">Continuar vendo peças</button><button class="btn ghost" style="margin-top:8px" onclick="bag=[];saveBag();dlg.close();msg('Sacola esvaziada')">Já enviei, esvaziar sacola</button></div>`;dlg.showModal()}
 
 // ---------- Painéis laterais ----------
-function openSide(w){toast.classList.remove('show');closeSide(true);(w==='f'?sideF:sideB).classList.add('show');scrim.classList.add('show');w==='f'?renderF():null;renderBag()}
+function openSide(w){pagErro='';toast.classList.remove('show');closeSide(true);(w==='f'?sideF:sideB).classList.add('show');scrim.classList.add('show');w==='f'?renderF():null;renderBag()}
 function closeSide(keep){sideF.classList.remove('show');sideB.classList.remove('show');if(!keep)scrim.classList.remove('show');renderBag()}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
 
@@ -532,7 +567,7 @@ const pedida=SRV&&SRV.peca||new URLSearchParams(location.search).get('peca')||de
 function abrirPedida(){if(!pedida||abriu)return;if(items.some(i=>i.sku===pedida)){abriu=true;openP(pedida)}else if(!buscando){abriu=true;if(ESTADO==='ok')msg('Essa peça não está mais no catálogo')}}
 let buscando=false,ultima='';
 function aplicarVitrine(txt){const v=JSON.parse(txt);if(!v||!Array.isArray(v.pub))throw new Error('Resposta inválida');if(txt===ultima&&ESTADO==='ok')return;ultima=txt;
-  items=v.pub.map(i=>({tam:[],...i}));comPromo();WHATS=v.whats||'';ESTADO='ok';drawContato();upd();renderBag()}
+  items=v.pub.map(i=>({tam:[],...i}));comPromo();WHATS=v.whats||'';PAG=!!v.pag;ESTADO='ok';drawContato();upd();renderBag()}
 async function buscarPecas(){if(buscando)return;buscando=true;if(ESTADO==='erro'){ESTADO='carregando';render()}
   const c=new AbortController(),t=setTimeout(()=>c.abort(),20000),cedo=window.__V;window.__V=null;
   const demora=setTimeout(()=>{const b=grid.querySelector('.busca');if(b)b.innerHTML='Ainda buscando.<br>A primeira visita demora mais. A próxima abre na hora.'},4000);
@@ -540,6 +575,7 @@ async function buscarPecas(){if(buscando)return;buscando=true;if(ESTADO==='erro'
   catch(e){if(ESTADO!=='ok'){ESTADO='erro';render()}}finally{clearTimeout(t);clearTimeout(demora);buscando=false;abrirPedida()}}
 if(window.__GANGSTA_API__&&!SRV){const g=store.get('gangsta_vitrine');if(g)try{aplicarVitrine(g)}catch(e){}buscarPecas();
   let vista=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-vista>3e5){vista=Date.now();buscarPecas()}})}
+queueMicrotask(()=>{voltaPagamento();verPedido()});
 upd();renderBag();abrirPedida();
 
 // ---------- Atualização automática ----------
