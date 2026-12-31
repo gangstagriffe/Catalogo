@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="versao" content="202612311719">
+<meta name="versao" content="202612311723">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ECEDEF">
@@ -448,7 +448,8 @@ function travaPagina(){const c=vpBase+(dlg.open||zoom.open?', maximum-scale=1':'
 // Dois dedos na foto da ficha: abre o visualizador, já ampliado
 let abrePinca=0;const entre=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
 sheet.addEventListener('touchstart',e=>{abrePinca=0;if(e.touches.length===2){e.preventDefault();if(e.target.closest('.ph'))abrePinca=entre(e)}},{passive:false});
-sheet.addEventListener('touchmove',e=>{if(abrePinca&&e.touches.length===2&&entre(e)>abrePinca*1.12){abrePinca=0;abreZoom();if(Z&&zoom.open){Z.s=2;zPoe(true)}}},{passive:true});
+sheet.addEventListener('gesturestart',e=>{if(!zoom.open&&e.target.closest('.ph'))abreZoom()}); // Safari: igual ao catálogo da Lyam, conferido no iPhone
+sheet.addEventListener('touchmove',e=>{if(abrePinca&&!zoom.open&&e.touches.length===2&&entre(e)>abrePinca*1.12){abrePinca=0;abreZoom();if(Z&&zoom.open){Z.s=2;zPoe(true)}}},{passive:true});
 // Se mesmo assim a página estiver ampliada, o visualizador ocupa só a parte visível: o ✕ e as setas nunca saem da tela
 function zCabe(){if(!vv||!zoom.open)return;const s=zoom.style,g=vv.scale>1.01;s.left=g?vv.offsetLeft+'px':'';s.top=g?vv.offsetTop+'px':'';s.right=s.bottom=g?'auto':'';s.width=g?vv.width+'px':'';s.height=g?vv.height+'px':'';if(Z)zPoe()}
 if(vv)['resize','scroll'].forEach(n=>vv.addEventListener(n,zCabe));
